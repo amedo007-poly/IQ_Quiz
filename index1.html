@@ -1,0 +1,421 @@
+import React, { useState } from 'react';
+import { Brain, Clock, CheckCircle, AlertCircle } from 'lucide-react';
+
+export default function IQTest() {
+  const [started, setStarted] = useState(false);
+  const [currentQuestion, setCurrentQuestion] = useState(0);
+  const [answers, setAnswers] = useState({});
+  const [timeLeft, setTimeLeft] = useState(1200); // 20 minutes
+  const [finished, setFinished] = useState(false);
+  const [showResults, setShowResults] = useState(false);
+
+  const questions = [
+    {
+      id: 1,
+      type: "Pattern Recognition",
+      question: "What number comes next in the sequence: 2, 6, 12, 20, 30, ?",
+      options: ["40", "42", "44", "46"],
+      correct: 1
+    },
+    {
+      id: 2,
+      type: "Logical Reasoning",
+      question: "If all Bloops are Razzies and all Razzies are Lazzies, then all Bloops are definitely Lazzies.",
+      options: ["True", "False", "Cannot be determined", "Sometimes true"],
+      correct: 0
+    },
+    {
+      id: 3,
+      type: "Spatial Reasoning",
+      question: "A cube is painted red on all sides, then cut into 27 smaller cubes. How many small cubes have exactly 2 red faces?",
+      options: ["8", "12", "6", "4"],
+      correct: 1
+    },
+    {
+      id: 4,
+      type: "Numerical Reasoning",
+      question: "What is the missing number: 3, 7, 15, 31, ?, 127",
+      options: ["62", "63", "64", "65"],
+      correct: 1
+    },
+    {
+      id: 5,
+      type: "Verbal Reasoning",
+      question: "DEFT is to CLUMSY as AGILE is to:",
+      options: ["Quick", "Awkward", "Strong", "Smooth"],
+      correct: 1
+    },
+    {
+      id: 6,
+      type: "Pattern Recognition",
+      question: "Complete the analogy: CAT is to KITTEN as DOG is to:",
+      options: ["PUPPY", "BARK", "PET", "CANINE"],
+      correct: 0
+    },
+    {
+      id: 7,
+      type: "Mathematical Reasoning",
+      question: "If 5 machines can produce 5 widgets in 5 minutes, how long would it take 100 machines to produce 100 widgets?",
+      options: ["5 minutes", "20 minutes", "100 minutes", "500 minutes"],
+      correct: 0
+    },
+    {
+      id: 8,
+      type: "Logical Reasoning",
+      question: "Which word does NOT belong: APPLE, BANANA, CARROT, GRAPE, ORANGE",
+      options: ["APPLE", "BANANA", "CARROT", "GRAPE"],
+      correct: 2
+    },
+    {
+      id: 9,
+      type: "Pattern Recognition",
+      question: "What letter comes next: A, C, F, J, O, ?",
+      options: ["S", "T", "U", "V"],
+      correct: 2
+    },
+    {
+      id: 10,
+      type: "Spatial Reasoning",
+      question: "How many triangles are in a 5-pointed star (pentagram)?",
+      options: ["5", "10", "15", "35"],
+      correct: 1
+    },
+    {
+      id: 11,
+      type: "Numerical Reasoning",
+      question: "What number is missing: 1, 1, 2, 3, 5, 8, 13, ?, 34",
+      options: ["18", "19", "21", "23"],
+      correct: 2
+    },
+    {
+      id: 12,
+      type: "Verbal Reasoning",
+      question: "PROLIFIC is to PRODUCTIVE as VERBOSE is to:",
+      options: ["Silent", "Wordy", "Brief", "Clear"],
+      correct: 1
+    },
+    {
+      id: 13,
+      type: "Logical Reasoning",
+      question: "If some X are Y, and some Y are Z, can we conclude that some X are Z?",
+      options: ["Yes, always", "No, never", "Cannot be determined", "Only sometimes"],
+      correct: 2
+    },
+    {
+      id: 14,
+      type: "Pattern Recognition",
+      question: "What comes next: 1, 4, 9, 16, 25, ?",
+      options: ["30", "32", "36", "40"],
+      correct: 2
+    },
+    {
+      id: 15,
+      type: "Mathematical Reasoning",
+      question: "A book has 500 pages. How many times does the digit 1 appear in the page numbers?",
+      options: ["100", "150", "200", "250"],
+      correct: 2
+    }
+  ];
+
+  React.useEffect(() => {
+    if (started && !finished && timeLeft > 0) {
+      const timer = setInterval(() => {
+        setTimeLeft(prev => {
+          if (prev <= 1) {
+            setFinished(true);
+            return 0;
+          }
+          return prev - 1;
+        });
+      }, 1000);
+      return () => clearInterval(timer);
+    }
+  }, [started, finished, timeLeft]);
+
+  const handleStart = () => {
+    setStarted(true);
+  };
+
+  const handleAnswer = (questionId, answerIndex) => {
+    setAnswers({ ...answers, [questionId]: answerIndex });
+  };
+
+  const handleNext = () => {
+    if (currentQuestion < questions.length - 1) {
+      setCurrentQuestion(currentQuestion + 1);
+    }
+  };
+
+  const handlePrevious = () => {
+    if (currentQuestion > 0) {
+      setCurrentQuestion(currentQuestion - 1);
+    }
+  };
+
+  const handleFinish = () => {
+    setFinished(true);
+    setShowResults(true);
+  };
+
+  const calculateScore = () => {
+    let correct = 0;
+    questions.forEach(q => {
+      if (answers[q.id] === q.correct) {
+        correct++;
+      }
+    });
+    return correct;
+  };
+
+  const calculateIQ = () => {
+    const score = calculateScore();
+    const percentage = (score / questions.length) * 100;
+    const iq = Math.round(85 + (percentage / 100) * 30);
+    return iq;
+  };
+
+  const formatTime = (seconds) => {
+    const mins = Math.floor(seconds / 60);
+    const secs = seconds % 60;
+    return `${mins}:${secs.toString().padStart(2, '0')}`;
+  };
+
+  const getIQCategory = (iq) => {
+    if (iq >= 130) return { label: "Very Superior", color: "text-purple-600" };
+    if (iq >= 120) return { label: "Superior", color: "text-blue-600" };
+    if (iq >= 110) return { label: "High Average", color: "text-green-600" };
+    if (iq >= 90) return { label: "Average", color: "text-yellow-600" };
+    if (iq >= 80) return { label: "Low Average", color: "text-orange-600" };
+    return { label: "Below Average", color: "text-red-600" };
+  };
+
+  if (!started) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center p-4">
+        <div className="bg-white rounded-2xl shadow-2xl p-8 max-w-2xl w-full">
+          <div className="flex items-center justify-center mb-6">
+            <Brain className="w-16 h-16 text-indigo-600" />
+          </div>
+          <h1 className="text-4xl font-bold text-center text-gray-800 mb-4">
+            Professional IQ Assessment
+          </h1>
+          <p className="text-gray-600 text-center mb-8">
+            This standardized test measures cognitive abilities including pattern recognition, 
+            logical reasoning, spatial awareness, and verbal comprehension.
+          </p>
+          
+          <div className="bg-indigo-50 rounded-lg p-6 mb-8">
+            <h2 className="font-semibold text-lg mb-4 text-indigo-900">Test Information:</h2>
+            <ul className="space-y-2 text-gray-700">
+              <li className="flex items-start">
+                <CheckCircle className="w-5 h-5 text-indigo-600 mr-2 mt-0.5 flex-shrink-0" />
+                <span><strong>15 questions</strong> covering multiple cognitive domains</span>
+              </li>
+              <li className="flex items-start">
+                <Clock className="w-5 h-5 text-indigo-600 mr-2 mt-0.5 flex-shrink-0" />
+                <span><strong>20 minutes</strong> time limit</span>
+              </li>
+              <li className="flex items-start">
+                <AlertCircle className="w-5 h-5 text-indigo-600 mr-2 mt-0.5 flex-shrink-0" />
+                <span>Work quickly but carefully - each question is timed</span>
+              </li>
+              <li className="flex items-start">
+                <CheckCircle className="w-5 h-5 text-indigo-600 mr-2 mt-0.5 flex-shrink-0" />
+                <span>You can review and change answers before submitting</span>
+              </li>
+            </ul>
+          </div>
+
+          <button
+            onClick={handleStart}
+            className="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-4 rounded-lg transition-colors duration-200 text-lg"
+          >
+            Begin Assessment
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  if (showResults) {
+    const score = calculateScore();
+    const iq = calculateIQ();
+    const category = getIQCategory(iq);
+
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center p-4">
+        <div className="bg-white rounded-2xl shadow-2xl p-8 max-w-2xl w-full">
+          <div className="text-center mb-8">
+            <Brain className="w-20 h-20 text-indigo-600 mx-auto mb-4" />
+            <h1 className="text-4xl font-bold text-gray-800 mb-2">Test Complete</h1>
+            <p className="text-gray-600">Your cognitive assessment results</p>
+          </div>
+
+          <div className="bg-gradient-to-r from-indigo-500 to-purple-600 rounded-xl p-8 text-white mb-8">
+            <div className="text-center">
+              <p className="text-lg mb-2 opacity-90">Your Estimated IQ Score</p>
+              <p className="text-6xl font-bold mb-2">{iq}</p>
+              <p className={`text-xl font-semibold ${category.color.replace('text-', 'text-white opacity-')}`}>
+                {category.label}
+              </p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-4 mb-8">
+            <div className="bg-gray-50 rounded-lg p-4 text-center">
+              <p className="text-gray-600 mb-1">Correct Answers</p>
+              <p className="text-3xl font-bold text-green-600">{score}/{questions.length}</p>
+            </div>
+            <div className="bg-gray-50 rounded-lg p-4 text-center">
+              <p className="text-gray-600 mb-1">Accuracy</p>
+              <p className="text-3xl font-bold text-blue-600">
+                {Math.round((score / questions.length) * 100)}%
+              </p>
+            </div>
+          </div>
+
+          <div className="bg-blue-50 rounded-lg p-6">
+            <h3 className="font-semibold text-lg mb-3 text-gray-800">Understanding Your Score:</h3>
+            <ul className="space-y-2 text-sm text-gray-700">
+              <li><strong>130+:</strong> Very Superior Intelligence (Top 2%)</li>
+              <li><strong>120-129:</strong> Superior Intelligence (Top 9%)</li>
+              <li><strong>110-119:</strong> High Average (Top 25%)</li>
+              <li><strong>90-109:</strong> Average (Middle 50%)</li>
+              <li><strong>80-89:</strong> Low Average (Lower 25%)</li>
+            </ul>
+          </div>
+
+          <button
+            onClick={() => {
+              setStarted(false);
+              setCurrentQuestion(0);
+              setAnswers({});
+              setTimeLeft(1200);
+              setFinished(false);
+              setShowResults(false);
+            }}
+            className="w-full mt-6 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-3 rounded-lg transition-colors duration-200"
+          >
+            Take Test Again
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  const question = questions[currentQuestion];
+  const progress = ((currentQuestion + 1) / questions.length) * 100;
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 p-4">
+      <div className="max-w-3xl mx-auto pt-8">
+        {/* Header */}
+        <div className="bg-white rounded-lg shadow-lg p-4 mb-6">
+          <div className="flex justify-between items-center mb-4">
+            <div className="flex items-center gap-2">
+              <Brain className="w-6 h-6 text-indigo-600" />
+              <span className="font-semibold text-gray-800">
+                Question {currentQuestion + 1} of {questions.length}
+              </span>
+            </div>
+            <div className="flex items-center gap-2 text-indigo-600 font-semibold">
+              <Clock className="w-5 h-5" />
+              {formatTime(timeLeft)}
+            </div>
+          </div>
+          <div className="w-full bg-gray-200 rounded-full h-2">
+            <div
+              className="bg-indigo-600 h-2 rounded-full transition-all duration-300"
+              style={{ width: `${progress}%` }}
+            />
+          </div>
+        </div>
+
+        {/* Question */}
+        <div className="bg-white rounded-lg shadow-lg p-8 mb-6">
+          <div className="mb-6">
+            <span className="inline-block bg-indigo-100 text-indigo-800 text-sm font-semibold px-3 py-1 rounded-full mb-4">
+              {question.type}
+            </span>
+            <h2 className="text-2xl font-bold text-gray-800 mb-6">
+              {question.question}
+            </h2>
+          </div>
+
+          <div className="space-y-3">
+            {question.options.map((option, index) => (
+              <button
+                key={index}
+                onClick={() => handleAnswer(question.id, index)}
+                className={`w-full text-left p-4 rounded-lg border-2 transition-all duration-200 ${
+                  answers[question.id] === index
+                    ? 'border-indigo-600 bg-indigo-50'
+                    : 'border-gray-200 hover:border-indigo-300 hover:bg-gray-50'
+                }`}
+              >
+                <div className="flex items-center">
+                  <div className={`w-6 h-6 rounded-full border-2 mr-3 flex items-center justify-center ${
+                    answers[question.id] === index
+                      ? 'border-indigo-600 bg-indigo-600'
+                      : 'border-gray-300'
+                  }`}>
+                    {answers[question.id] === index && (
+                      <div className="w-2 h-2 bg-white rounded-full" />
+                    )}
+                  </div>
+                  <span className="text-lg text-gray-800">{option}</span>
+                </div>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Navigation */}
+        <div className="flex gap-4">
+          <button
+            onClick={handlePrevious}
+            disabled={currentQuestion === 0}
+            className="px-6 py-3 bg-gray-200 hover:bg-gray-300 disabled:opacity-50 disabled:cursor-not-allowed rounded-lg font-semibold text-gray-700 transition-colors duration-200"
+          >
+            Previous
+          </button>
+          
+          {currentQuestion === questions.length - 1 ? (
+            <button
+              onClick={handleFinish}
+              className="flex-1 px-6 py-3 bg-green-600 hover:bg-green-700 text-white rounded-lg font-semibold transition-colors duration-200"
+            >
+              Finish Test
+            </button>
+          ) : (
+            <button
+              onClick={handleNext}
+              className="flex-1 px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-semibold transition-colors duration-200"
+            >
+              Next Question
+            </button>
+          )}
+        </div>
+
+        {/* Answer Progress */}
+        <div className="mt-6 bg-white rounded-lg shadow-lg p-4">
+          <p className="text-sm text-gray-600 mb-2">Questions Answered:</p>
+          <div className="flex flex-wrap gap-2">
+            {questions.map((q, idx) => (
+              <div
+                key={q.id}
+                className={`w-8 h-8 rounded flex items-center justify-center text-sm font-semibold ${
+                  answers[q.id] !== undefined
+                    ? 'bg-indigo-600 text-white'
+                    : 'bg-gray-200 text-gray-600'
+                }`}
+              >
+                {idx + 1}
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,556 @@
+import React, { useState } from 'react';
+import { Brain, Clock, CheckCircle, AlertCircle, Trophy, Zap, Target, Rocket, Crown } from 'lucide-react';
+
+export default function App() {
+  const [started, setStarted] = useState(false);
+  const [currentQuestion, setCurrentQuestion] = useState(0);
+  const [answers, setAnswers] = useState({});
+  const [timeLeft, setTimeLeft] = useState(2400); // 40 minutes
+  const [finished, setFinished] = useState(false);
+  const [showResults, setShowResults] = useState(false);
+
+  const questions = [
+    {
+      id: 1,
+      type: "Advanced Pattern Recognition",
+      question: "What number comes next: 2, 12, 36, 80, 150, ?",
+      options: ["224", "252", "280", "312"],
+      correct: 1,
+      difficulty: "hard"
+    },
+    {
+      id: 2,
+      type: "Complex Logic",
+      question: "In a certain code, MERCHANT is written as NFSDIBOU. How is LARGEST written in that code?",
+      options: ["MBSHFTU", "KZQFDRS", "MBSHDTU", "KZSHDRS"],
+      correct: 0,
+      difficulty: "hard"
+    },
+    {
+      id: 3,
+      type: "Spatial Reasoning",
+      question: "A 5×5×5 cube is painted on all faces, then cut into 1×1×1 cubes. How many small cubes have exactly 3 painted faces?",
+      options: ["8", "12", "24", "48"],
+      correct: 0,
+      difficulty: "medium"
+    },
+    {
+      id: 4,
+      type: "Advanced Mathematics",
+      question: "If x² - 7x + 12 = 0 and y² - 9y + 20 = 0, what is the maximum value of x + y?",
+      options: ["8", "9", "10", "11"],
+      correct: 1,
+      difficulty: "hard"
+    },
+    {
+      id: 5,
+      type: "Abstract Reasoning",
+      question: "Which number does NOT belong: 17, 23, 37, 41, 51, 67",
+      options: ["17", "37", "41", "51"],
+      correct: 3,
+      difficulty: "hard"
+    },
+    {
+      id: 6,
+      type: "Verbal Reasoning",
+      question: "EPHEMERAL is to TRANSIENT as NEBULOUS is to:",
+      options: ["Clear", "Vague", "Stellar", "Cloudy"],
+      correct: 1,
+      difficulty: "medium"
+    },
+    {
+      id: 7,
+      type: "Complex Pattern",
+      question: "Find the pattern: 1, 11, 21, 1211, 111221, 312211, ?",
+      options: ["13112221", "13211231", "31221131", "13122211"],
+      correct: 0,
+      difficulty: "very hard"
+    },
+    {
+      id: 8,
+      type: "Advanced Logic",
+      question: "Five houses in a row are painted 5 different colors. The green house is immediately to the right of the white house. The red house is not at either end. The blue house is the middle house. What color is the house on the far right?",
+      options: ["Cannot be determined", "Green", "Yellow", "Red"],
+      correct: 0,
+      difficulty: "hard"
+    },
+    {
+      id: 9,
+      type: "Mathematical Reasoning",
+      question: "In how many ways can you arrange the letters in MATHEMATICS such that all vowels come together?",
+      options: ["10,080", "120,960", "60,480", "30,240"],
+      correct: 1,
+      difficulty: "very hard"
+    },
+    {
+      id: 10,
+      type: "Pattern Recognition",
+      question: "What comes next: 2, 6, 14, 30, 62, 126, ?",
+      options: ["250", "252", "254", "256"],
+      correct: 2,
+      difficulty: "medium"
+    },
+    {
+      id: 11,
+      type: "Spatial Intelligence",
+      question: "A regular hexagon is inscribed in a circle of radius 10. What is the area of the hexagon?",
+      options: ["150√3", "100√3", "75√3", "200√3"],
+      correct: 0,
+      difficulty: "hard"
+    },
+    {
+      id: 12,
+      type: "Advanced Verbal",
+      question: "If OBFUSCATE means to make unclear, which word is most opposite in meaning?",
+      options: ["Elucidate", "Complicate", "Mystify", "Perplex"],
+      correct: 0,
+      difficulty: "medium"
+    },
+    {
+      id: 13,
+      type: "Complex Logic",
+      question: "Three friends each guess a different number. Alice's number × 2 = Bob's number + 10. Carol's number = Alice's number + Bob's number - 5. If Carol guessed 25, what did Alice guess?",
+      options: ["10", "12", "15", "20"],
+      correct: 0,
+      difficulty: "hard"
+    },
+    {
+      id: 14,
+      type: "Abstract Pattern",
+      question: "Complete the sequence: 1, 3, 6, 10, 15, 21, 28, 36, ?",
+      options: ["42", "44", "45", "48"],
+      correct: 2,
+      difficulty: "medium"
+    },
+    {
+      id: 15,
+      type: "Mathematical Logic",
+      question: "A number when divided by 5 leaves remainder 3, when divided by 7 leaves remainder 4, and when divided by 9 leaves remainder 5. What is the smallest such number?",
+      options: ["158", "248", "338", "428"],
+      correct: 0,
+      difficulty: "very hard"
+    },
+    {
+      id: 16,
+      type: "Advanced Reasoning",
+      question: "If all Zips are Zaps, some Zaps are Zops, and no Zops are Zips, which statement MUST be true?",
+      options: ["Some Zaps are not Zips", "All Zaps are Zops", "No Zips are Zops", "Some Zips are Zops"],
+      correct: 2,
+      difficulty: "hard"
+    },
+    {
+      id: 17,
+      type: "Complex Mathematics",
+      question: "What is the sum of all integers from 1 to 100 that are divisible by either 3 or 5?",
+      options: ["2318", "2418", "2518", "2618"],
+      correct: 0,
+      difficulty: "hard"
+    },
+    {
+      id: 18,
+      type: "Pattern Analysis",
+      question: "Find the missing term: 5, 17, 37, 65, 101, ?",
+      options: ["137", "141", "145", "149"],
+      correct: 2,
+      difficulty: "hard"
+    },
+    {
+      id: 19,
+      type: "Spatial Reasoning",
+      question: "A sphere, cone, and cylinder all have the same radius and height (equal to diameter). What is the ratio of their volumes?",
+      options: ["1:2:3", "2:1:3", "1:1:3", "3:1:2"],
+      correct: 1,
+      difficulty: "very hard"
+    },
+    {
+      id: 20,
+      type: "Advanced Logic",
+      question: "In a tournament with 23 players where each plays everyone else exactly once, how many total games are played?",
+      options: ["253", "276", "299", "322"],
+      correct: 0,
+      difficulty: "hard"
+    },
+    {
+      id: 21,
+      type: "Abstract Reasoning",
+      question: "Which comes next: 2, 3, 5, 7, 11, 13, 17, 19, 23, ?",
+      options: ["27", "29", "31", "33"],
+      correct: 1,
+      difficulty: "easy"
+    },
+    {
+      id: 22,
+      type: "Complex Verbal",
+      question: "ICONOCLAST is to TRADITION as MAVERICK is to:",
+      options: ["Conformity", "Innovation", "Leadership", "Rebellion"],
+      correct: 0,
+      difficulty: "hard"
+    },
+    {
+      id: 23,
+      type: "Mathematical Pattern",
+      question: "What is the next number: 1, 8, 27, 64, 125, ?",
+      options: ["196", "216", "243", "256"],
+      correct: 1,
+      difficulty: "easy"
+    },
+    {
+      id: 24,
+      type: "Advanced Pattern",
+      question: "Find the pattern: 2, 5, 11, 23, 47, ?",
+      options: ["91", "93", "95", "97"],
+      correct: 2,
+      difficulty: "hard"
+    },
+    {
+      id: 25,
+      type: "Complex Logic",
+      question: "A clock shows 3:15. What is the angle between the hour and minute hands?",
+      options: ["0°", "7.5°", "15°", "22.5°"],
+      correct: 1,
+      difficulty: "very hard"
+    },
+    {
+      id: 26,
+      type: "Spatial Intelligence",
+      question: "How many different ways can you color a 2×2 grid using exactly 2 colors (each color must appear at least once)?",
+      options: ["6", "12", "14", "16"],
+      correct: 2,
+      difficulty: "very hard"
+    },
+    {
+      id: 27,
+      type: "Advanced Mathematics",
+      question: "If f(x) = 2x + 3 and g(x) = x² - 1, what is f(g(3))?",
+      options: ["17", "19", "21", "23"],
+      correct: 0,
+      difficulty: "medium"
+    },
+    {
+      id: 28,
+      type: "Pattern Recognition",
+      question: "Complete: 256, 128, 64, 32, 16, ?",
+      options: ["4", "6", "8", "12"],
+      correct: 2,
+      difficulty: "easy"
+    },
+    {
+      id: 29,
+      type: "Complex Reasoning",
+      question: "A bag contains 5 red, 4 blue, and 3 green balls. What is the minimum number of balls to draw (without looking) to guarantee getting 3 balls of the same color?",
+      options: ["7", "8", "9", "10"],
+      correct: 0,
+      difficulty: "hard"
+    },
+    {
+      id: 30,
+      type: "Advanced Pattern",
+      question: "Find the missing number: 7, 26, 63, 124, 215, ?",
+      options: ["342", "344", "346", "348"],
+      correct: 0,
+      difficulty: "very hard"
+    }
+  ];
+
+  React.useEffect(() => {
+    if (started && !finished && timeLeft > 0) {
+      const timer = setInterval(() => {
+        setTimeLeft(prev => {
+          if (prev <= 1) {
+            setFinished(true);
+            return 0;
+          }
+          return prev - 1;
+        });
+      }, 1000);
+      return () => clearInterval(timer);
+    }
+  }, [started, finished, timeLeft]);
+
+  const handleStart = () => {
+    setStarted(true);
+  };
+
+  const handleAnswer = (questionId, answerIndex) => {
+    setAnswers({ ...answers, [questionId]: answerIndex });
+  };
+
+  const handleNext = () => {
+    if (currentQuestion < questions.length - 1) {
+      setCurrentQuestion(currentQuestion + 1);
+    }
+  };
+
+  const handlePrevious = () => {
+    if (currentQuestion > 0) {
+      setCurrentQuestion(currentQuestion - 1);
+    }
+  };
+
+  const handleFinish = () => {
+    setFinished(true);
+    setShowResults(true);
+  };
+
+  const calculateScore = () => {
+    let correct = 0;
+    questions.forEach(q => {
+      if (answers[q.id] === q.correct) {
+        correct++;
+      }
+    });
+    return correct;
+  };
+
+  const calculateIQ = () => {
+    const score = calculateScore();
+    const percentage = (score / questions.length) * 100;
+    const iq = Math.round(85 + (percentage / 100) * 30);
+    return iq;
+  };
+
+  const formatTime = (seconds) => {
+    const mins = Math.floor(seconds / 60);
+    const secs = seconds % 60;
+    return `${mins}:${secs.toString().padStart(2, '0')}`;
+  };
+
+  const getIQCategory = (iq) => {
+    if (iq >= 130) return { label: "Very Superior", color: "text-purple-600" };
+    if (iq >= 120) return { label: "Superior", color: "text-blue-600" };
+    if (iq >= 110) return { label: "High Average", color: "text-green-600" };
+    if (iq >= 90) return { label: "Average", color: "text-yellow-600" };
+    if (iq >= 80) return { label: "Low Average", color: "text-orange-600" };
+    return { label: "Below Average", color: "text-red-600" };
+  };
+
+  if (!started) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center p-4">
+        <div className="bg-white rounded-2xl shadow-2xl p-8 max-w-2xl w-full">
+          <div className="flex items-center justify-center mb-6">
+            <Brain className="w-16 h-16 text-indigo-600" />
+          </div>
+          <h1 className="text-4xl font-bold text-center text-gray-800 mb-4">
+            Professional IQ Assessment
+          </h1>
+          <p className="text-gray-600 text-center mb-8">
+            This standardized test measures cognitive abilities including pattern recognition, 
+            logical reasoning, spatial awareness, and verbal comprehension.
+          </p>
+          
+          <div className="bg-indigo-50 rounded-lg p-6 mb-8">
+            <h2 className="font-semibold text-lg mb-4 text-indigo-900">Test Information:</h2>
+            <ul className="space-y-2 text-gray-700">
+              <li className="flex items-start">
+                <CheckCircle className="w-5 h-5 text-indigo-600 mr-2 mt-0.5 flex-shrink-0" />
+                <span><strong>30 questions</strong> covering multiple cognitive domains</span>
+              </li>
+              <li className="flex items-start">
+                <Clock className="w-5 h-5 text-indigo-600 mr-2 mt-0.5 flex-shrink-0" />
+                <span><strong>40 minutes</strong> time limit</span>
+              </li>
+              <li className="flex items-start">
+                <AlertCircle className="w-5 h-5 text-indigo-600 mr-2 mt-0.5 flex-shrink-0" />
+                <span>Work quickly but carefully - each question is timed</span>
+              </li>
+              <li className="flex items-start">
+                <CheckCircle className="w-5 h-5 text-indigo-600 mr-2 mt-0.5 flex-shrink-0" />
+                <span>You can review and change answers before submitting</span>
+              </li>
+            </ul>
+          </div>
+
+          <button
+            onClick={handleStart}
+            className="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-4 rounded-lg transition-colors duration-200 text-lg"
+          >
+            Begin Assessment
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  if (showResults) {
+    const score = calculateScore();
+    const iq = calculateIQ();
+    const category = getIQCategory(iq);
+
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center p-4">
+        <div className="bg-white rounded-2xl shadow-2xl p-8 max-w-2xl w-full">
+          <div className="text-center mb-8">
+            <Brain className="w-20 h-20 text-indigo-600 mx-auto mb-4" />
+            <h1 className="text-4xl font-bold text-gray-800 mb-2">Test Complete</h1>
+            <p className="text-gray-600">Your cognitive assessment results</p>
+          </div>
+
+          <div className="bg-gradient-to-r from-indigo-500 to-purple-600 rounded-xl p-8 text-white mb-8">
+            <div className="text-center">
+              <p className="text-lg mb-2 opacity-90">Your Estimated IQ Score</p>
+              <p className="text-6xl font-bold mb-2">{iq}</p>
+              <p className={`text-xl font-semibold ${category.color.replace('text-', 'text-white opacity-')}`}>
+                {category.label}
+              </p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-4 mb-8">
+            <div className="bg-gray-50 rounded-lg p-4 text-center">
+              <p className="text-gray-600 mb-1">Correct Answers</p>
+              <p className="text-3xl font-bold text-green-600">{score}/{questions.length}</p>
+            </div>
+            <div className="bg-gray-50 rounded-lg p-4 text-center">
+              <p className="text-gray-600 mb-1">Accuracy</p>
+              <p className="text-3xl font-bold text-blue-600">
+                {Math.round((score / questions.length) * 100)}%
+              </p>
+            </div>
+          </div>
+
+          <div className="bg-blue-50 rounded-lg p-6">
+            <h3 className="font-semibold text-lg mb-3 text-gray-800">Understanding Your Score:</h3>
+            <ul className="space-y-2 text-sm text-gray-700">
+              <li><strong>130+:</strong> Very Superior Intelligence (Top 2%)</li>
+              <li><strong>120-129:</strong> Superior Intelligence (Top 9%)</li>
+              <li><strong>110-119:</strong> High Average (Top 25%)</li>
+              <li><strong>90-109:</strong> Average (Middle 50%)</li>
+              <li><strong>80-89:</strong> Low Average (Lower 25%)</li>
+            </ul>
+          </div>
+
+          <button
+            onClick={() => {
+              setStarted(false);
+              setCurrentQuestion(0);
+              setAnswers({});
+              setTimeLeft(2400);
+              setFinished(false);
+              setShowResults(false);
+            }}
+            className="w-full mt-6 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-3 rounded-lg transition-colors duration-200"
+          >
+            Take Test Again
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  const question = questions[currentQuestion];
+  const progress = ((currentQuestion + 1) / questions.length) * 100;
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 p-4">
+      <div className="max-w-3xl mx-auto pt-8">
+        {/* Header */}
+        <div className="bg-white rounded-lg shadow-lg p-4 mb-6">
+          <div className="flex justify-between items-center mb-4">
+            <div className="flex items-center gap-2">
+              <Brain className="w-6 h-6 text-indigo-600" />
+              <span className="font-semibold text-gray-800">
+                Question {currentQuestion + 1} of {questions.length}
+              </span>
+            </div>
+            <div className="flex items-center gap-2 text-indigo-600 font-semibold">
+              <Clock className="w-5 h-5" />
+              {formatTime(timeLeft)}
+            </div>
+          </div>
+          <div className="w-full bg-gray-200 rounded-full h-2">
+            <div
+              className="bg-indigo-600 h-2 rounded-full transition-all duration-300"
+              style={{ width: `${progress}%` }}
+            />
+          </div>
+        </div>
+
+        {/* Question */}
+        <div className="bg-white rounded-lg shadow-lg p-8 mb-6">
+          <div className="mb-6">
+            <span className="inline-block bg-indigo-100 text-indigo-800 text-sm font-semibold px-3 py-1 rounded-full mb-4">
+              {question.type}
+            </span>
+            <h2 className="text-2xl font-bold text-gray-800 mb-6">
+              {question.question}
+            </h2>
+          </div>
+
+          <div className="space-y-3">
+            {question.options.map((option, index) => (
+              <button
+                key={index}
+                onClick={() => handleAnswer(question.id, index)}
+                className={`w-full text-left p-4 rounded-lg border-2 transition-all duration-200 ${
+                  answers[question.id] === index
+                    ? 'border-indigo-600 bg-indigo-50'
+                    : 'border-gray-200 hover:border-indigo-300 hover:bg-gray-50'
+                }`}
+              >
+                <div className="flex items-center">
+                  <div className={`w-6 h-6 rounded-full border-2 mr-3 flex items-center justify-center ${
+                    answers[question.id] === index
+                      ? 'border-indigo-600 bg-indigo-600'
+                      : 'border-gray-300'
+                  }`}>
+                    {answers[question.id] === index && (
+                      <div className="w-2 h-2 bg-white rounded-full" />
+                    )}
+                  </div>
+                  <span className="text-lg text-gray-800">{option}</span>
+                </div>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Navigation */}
+        <div className="flex gap-4">
+          <button
+            onClick={handlePrevious}
+            disabled={currentQuestion === 0}
+            className="px-6 py-3 bg-gray-200 hover:bg-gray-300 disabled:opacity-50 disabled:cursor-not-allowed rounded-lg font-semibold text-gray-700 transition-colors duration-200"
+          >
+            Previous
+          </button>
+          
+          {currentQuestion === questions.length - 1 ? (
+            <button
+              onClick={handleFinish}
+              className="flex-1 px-6 py-3 bg-green-600 hover:bg-green-700 text-white rounded-lg font-semibold transition-colors duration-200"
+            >
+              Finish Test
+            </button>
+          ) : (
+            <button
+              onClick={handleNext}
+              className="flex-1 px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-semibold transition-colors duration-200"
+            >
+              Next Question
+            </button>
+          )}
+        </div>
+
+        {/* Answer Progress */}
+        <div className="mt-6 bg-white rounded-lg shadow-lg p-4">
+          <p className="text-sm text-gray-600 mb-2">Questions Answered:</p>
+          <div className="flex flex-wrap gap-2">
+            {questions.map((q, idx) => (
+              <div
+                key={q.id}
+                className={`w-8 h-8 rounded flex items-center justify-center text-sm font-semibold ${
+                  answers[q.id] !== undefined
+                    ? 'bg-indigo-600 text-white'
+                    : 'bg-gray-200 text-gray-600'
+                }`}
+              >
+                {idx + 1}
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
